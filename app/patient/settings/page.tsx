@@ -8,8 +8,7 @@ import {
   Bell, 
   Camera, 
   ChevronDown, 
-  Save, 
-  RefreshCw 
+  Save 
 } from "lucide-react";
 
 type SettingsTab = "profile" | "password" | "notifications";
@@ -26,6 +25,7 @@ export default function PatientProfileSettings() {
     addressLine1: "",
     addressLine2: "",
     country: "",
+    city:"",
     state: ""
   });
 
@@ -58,8 +58,8 @@ export default function PatientProfileSettings() {
   };
 
   return (
-    <div className="w-full bg-background min-h-[calc(100vh-4rem)] p-6 antialiased select-none">
-      <div className="max-w-[1400px] mx-auto space-y-6">
+    <div className="w-full bg-background min-h-[calc(100vh-4rem)] antialiased select-none">
+      <div className="max-w-350 mx-auto space-y-6">
         
         {/* --- PAGE HEADER TITLE --- */}
         <div>
@@ -128,7 +128,7 @@ export default function PatientProfileSettings() {
                     </div>
 
                     <div className="relative group cursor-pointer" onClick={handleImageClick}>
-                      <input 
+                      <input title="image"
                         type="file" 
                         ref={fileInputRef} 
                         onChange={handleImageChange} 
@@ -159,7 +159,7 @@ export default function PatientProfileSettings() {
                       <label className="text-[14px] font-bold text-muted-foreground md:w-32 shrink-0">
                         First Name <span className="text-rose-500">*</span>
                       </label>
-                      <input
+                      <input title="name"
                         type="text"
                         name="firstName"
                         value={formData.firstName}
@@ -173,7 +173,7 @@ export default function PatientProfileSettings() {
                       <label className="text-[14px] font-bold text-muted-foreground md:w-32 shrink-0">
                         Last Name <span className="text-rose-500">*</span>
                       </label>
-                      <input
+                      <input title="lastname"
                         type="text"
                         name="lastName"
                         value={formData.lastName}
@@ -190,7 +190,7 @@ export default function PatientProfileSettings() {
                       <label className="text-[14px] font-bold text-muted-foreground md:w-32 shrink-0">
                         Email <span className="text-rose-500">*</span>
                       </label>
-                      <input
+                      <input title="email"
                         type="email"
                         name="email"
                         value={formData.email}
@@ -204,7 +204,7 @@ export default function PatientProfileSettings() {
                       <label className="text-[14px] font-bold text-muted-foreground md:w-32 shrink-0">
                         Phone Number <span className="text-rose-500">*</span>
                       </label>
-                      <input
+                      <input title="phnnumber"
                         type="tel"
                         name="phoneNumber"
                         value={formData.phoneNumber}
@@ -228,7 +228,7 @@ export default function PatientProfileSettings() {
                       <label className="text-[14px] font-bold text-muted-foreground md:w-32 shrink-0 md:pt-2.5">
                         Address Line 1
                       </label>
-                      <input
+                      <input title="address"
                         type="text"
                         name="addressLine1"
                         value={formData.addressLine1}
@@ -241,7 +241,7 @@ export default function PatientProfileSettings() {
                       <label className="text-[14px] font-bold text-muted-foreground md:w-32 shrink-0 md:pt-2.5">
                         Address Line 2
                       </label>
-                      <input
+                      <input title="add2"
                         type="text"
                         name="addressLine2"
                         value={formData.addressLine2}
@@ -274,12 +274,12 @@ export default function PatientProfileSettings() {
                       </div>
                     </div>
 
-                    <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                     <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
                       <label className="text-[14px] font-bold text-muted-foreground md:w-32 shrink-0">
                         State
                       </label>
                       <div className="relative w-full">
-                        <select
+                        <select title="state"
                           name="state"
                           value={formData.state}
                           onChange={handleInputChange}
@@ -294,6 +294,28 @@ export default function PatientProfileSettings() {
                         <ChevronDown className="absolute right-3.5 top-3.5 h-4 w-4 text-muted-foreground/70 pointer-events-none" />
                       </div>
                     </div>
+
+                      <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
+                      <label className="text-[14px] font-bold text-muted-foreground md:w-32 shrink-0">
+                        City
+                      </label>
+                      <div className="relative w-full">
+                        <select title="country"
+                          name="country"
+                          value={formData.city}
+                          onChange={handleInputChange}
+                          className="w-full h-11 pl-4 pr-10 rounded-xl border border-border bg-background text-foreground text-[14px] font-medium outline-none appearance-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all"
+                        >
+                          <option value="">Select</option>
+                          <option value="US">Delhi</option>
+                          <option value="UK">Mumbai</option>
+                          <option value="IN">Kolkata</option>
+                          <option value="CA">Bengaluru</option>
+                        </select>
+                        <ChevronDown className="absolute right-3.5 top-3.5 h-4 w-4 text-muted-foreground/70 pointer-events-none" />
+                      </div>
+                    </div>
+                   
                   </div>
                 </div>
 

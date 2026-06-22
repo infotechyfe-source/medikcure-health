@@ -1,6 +1,39 @@
-// src/app/doctor/layout.tsx
+"use client";
 
 import DoctorSidebar from "@/components/layout/doctor-sidebar";
+import {
+  SidebarProvider,
+  useSidebar,
+} from "@/components/doctor/sidebar-context";
+
+function DoctorLayoutContent({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { collapsed } = useSidebar();
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-background antialiased">
+      <DoctorSidebar />
+
+      <div
+        className={`
+          pt-16
+          min-h-screen
+          transition-all
+          duration-300
+          ease-in-out
+          ${collapsed ? "pl-[80px]" : "pl-64"}
+        `}
+      >
+        <main className="p-6">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
 
 export default function DoctorLayout({
   children,
@@ -8,21 +41,10 @@ export default function DoctorLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-slate-50 antialiased selection:bg-indigo-500/10">
-      {/* Renders your master full-width top Navbar layout 
-        and the fixed left side navigation panel together 
-      */}
-      <DoctorSidebar />
-
-      {/* CRITICAL OFFSETS WRAPPER:
-        - pt-16: Pushes all child pages down 4rem to clear the fixed top navbar header.
-        - pl-64: Pushes child pages right 16rem to perfectly sit flush with the side menu.
-      */}
-      <div className="pt-16 pl-64 min-h-[calc(100vh-4rem)] flex flex-col">
-        <main className="flex-1 p-6 md:p-8 overflow-y-auto">
-          {children}
-        </main>
-      </div>
-    </div>
+    <SidebarProvider>
+      <DoctorLayoutContent>
+        {children}
+      </DoctorLayoutContent>
+    </SidebarProvider>
   );
 }

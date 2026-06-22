@@ -117,12 +117,81 @@ export default function AppointmentsPage() {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"list" | "grid">("list");
   const [sortBy, setSortBy] = useState("Recent");
+  const ITEMS_PER_PAGE = 5;
 
-  // Filter logic matching the text layout inputs
-  const filteredAppointments = appointments.filter((apt) =>
-    apt.doctor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    apt.doctor.specialty.toLowerCase().includes(searchQuery.toLowerCase())
+  const [currentPage, setCurrentPage] = useState(1);
+
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  const stats = {
+    total: appointments.length,
+    confirmed: appointments.filter(
+      (a) => a.status === "Confirmed"
+    ).length,
+    cancelled: appointments.filter(
+      (a) => a.status === "Cancelled"
+    ).length,
+    upcoming: appointments.filter(
+      (a) =>
+        a.status === "Schedule" ||
+        a.status === "Checked In"
+    ).length,
+  };
+
+  const filteredAppointments = appointments
+    .filter(
+      (apt) =>
+        apt.doctor.name
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase()) ||
+        apt.doctor.specialty
+          .toLowerCase()
+          .includes(searchQuery.toLowerCase())
+    )
+    .sort((a, b) => {
+      if (sortBy === "A-Z") {
+        return a.doctor.name.localeCompare(
+          b.doctor.name
+        );
+      }
+
+      if (sortBy === "Status") {
+        return a.status.localeCompare(
+          b.status
+        );
+      }
+
+      return 0;
+    });
+
+  const totalPages = Math.ceil(
+    filteredAppointments.length /
+    ITEMS_PER_PAGE
   );
+
+  const paginatedAppointments =
+    filteredAppointments.slice(
+      (currentPage - 1) *
+      ITEMS_PER_PAGE,
+      currentPage * ITEMS_PER_PAGE
+    );
+
+  const updateStatus = (
+    id: string,
+    status: Appointment["status"]
+  ) => {
+    setAppointments((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, status }
+          : item
+      )
+    );
+
+    setActiveDropdown(null);
+  };
 
   const getStatusStyles = (status: Appointment["status"]) => {
     switch (status) {
@@ -144,13 +213,51 @@ export default function AppointmentsPage() {
   return (
     <div className="w-full bg-background min-h-[calc(100vh-4rem)] p-6 antialiased select-none">
       <div className="max-w-[1600px] mx-auto space-y-6">
-        
+
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="rounded-2xl border bg-card p-5">
+            <p className="text-sm text-muted-foreground">
+              Total Appointments
+            </p>
+            <h3 className="mt-2 text-3xl font-bold">
+              {stats.total}
+            </h3>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-5">
+            <p className="text-sm text-muted-foreground">
+              Confirmed
+            </p>
+            <h3 className="mt-2 text-3xl font-bold text-emerald-600">
+              {stats.confirmed}
+            </h3>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-5">
+            <p className="text-sm text-muted-foreground">
+              Upcoming
+            </p>
+            <h3 className="mt-2 text-3xl font-bold text-blue-600">
+              {stats.upcoming}
+            </h3>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-5">
+            <p className="text-sm text-muted-foreground">
+              Cancelled
+            </p>
+            <h3 className="mt-2 text-3xl font-bold text-rose-600">
+              {stats.cancelled}
+            </h3>
+          </div>
+        </div>
+
         {/* --- HEADER CONTROL ROW --- */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Appointment
           </h1>
-          
+
           <div className="flex items-center gap-2 self-end sm:self-auto">
             {/* Export Dropdown */}
             <button className="h-10 px-3.5 rounded-xl border border-border bg-card text-foreground hover:bg-accent text-[13.5px] font-semibold flex items-center gap-2 transition-all">
@@ -161,13 +268,13 @@ export default function AppointmentsPage() {
 
             {/* Layout Toggle Segment Controls */}
             <div className="border border-border rounded-xl p-0.5 flex bg-muted shrink-0">
-              <button 
+              <button
                 onClick={() => setViewMode("list")}
                 className={`p-1.5 rounded-lg transition-all ${viewMode === "list" ? "bg-card shadow-xs text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 <List className="h-4 w-4" />
               </button>
-              <button 
+              <button
                 onClick={() => setViewMode("grid")}
                 className={`p-1.5 rounded-lg transition-all ${viewMode === "grid" ? "bg-card shadow-xs text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
@@ -186,7 +293,7 @@ export default function AppointmentsPage() {
         {/* --- FILTER CONTROL UTILITIES ROW --- */}
         <div className="bg-card border border-border rounded-2xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-2xs">
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:max-w-2xl">
-            
+
             {/* Pure Input Search bar */}
             <div className="relative flex items-center flex-1">
               <Search className="absolute left-3.5 h-4 w-4 text-muted-foreground" />
@@ -242,7 +349,7 @@ export default function AppointmentsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-[14px]">
-                  {filteredAppointments.map((apt) => (
+                  {paginatedAppointments.map((apt) => (
                     <tr key={apt.id} className="hover:bg-muted/30 transition-all group">
                       {/* Date details */}
                       <td className="py-4 px-6 font-medium text-muted-foreground group-hover:text-foreground transition-colors">
@@ -277,7 +384,7 @@ export default function AppointmentsPage() {
 
                       {/* Inline context control popover menu action trigger toggle */}
                       <td className="py-4 px-6 relative">
-                        <button 
+                        <button
                           onClick={() => setActiveDropdown(activeDropdown === apt.id ? null : apt.id)}
                           className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all focus:outline-none"
                         >
@@ -292,11 +399,27 @@ export default function AppointmentsPage() {
                                 <Eye className="h-4 w-4" />
                                 <span>View Details</span>
                               </button>
-                              <button className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-semibold text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-lg transition-all text-left">
+                              <button
+                                onClick={() =>
+                                  updateStatus(
+                                    apt.id,
+                                    "Confirmed"
+                                  )
+                                }
+                                className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-semibold text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-lg transition-all text-left"
+                              >
                                 <CheckCircle className="h-4 w-4" />
                                 <span>Confirm Visit</span>
                               </button>
-                              <button className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-all text-left">
+                              <button
+                                onClick={() =>
+                                  updateStatus(
+                                    apt.id,
+                                    "Cancelled"
+                                  )
+                                }
+                                className="w-full flex items-center gap-2.5 px-3 py-2 text-[13px] font-semibold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-lg transition-all text-left"
+                              >
                                 <XCircle className="h-4 w-4" />
                                 <span>Cancel Appointment</span>
                               </button>
@@ -313,7 +436,7 @@ export default function AppointmentsPage() {
         ) : (
           /* CARD GRID ALT MODE PANEL VIEW */
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {filteredAppointments.map((apt) => (
+            {paginatedAppointments.map((apt) => (
               <div key={apt.id} className="bg-card border border-border rounded-2xl p-4 flex flex-col justify-between gap-5 shadow-2xs hover:border-indigo-500/40 transition-all group">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
@@ -342,7 +465,72 @@ export default function AppointmentsPage() {
             ))}
           </div>
         )}
-        
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between rounded-2xl border bg-card px-6 py-4">
+  <p className="text-sm text-muted-foreground">
+    Showing{" "}
+    {(currentPage - 1) *
+      ITEMS_PER_PAGE +
+      1}
+    -
+    {Math.min(
+      currentPage *
+        ITEMS_PER_PAGE,
+      filteredAppointments.length
+    )}{" "}
+    of{" "}
+    {filteredAppointments.length}{" "}
+    appointments
+  </p>
+
+  <div className="flex items-center gap-2">
+    <button
+      disabled={currentPage === 1}
+      onClick={() =>
+        setCurrentPage(
+          currentPage - 1
+        )
+      }
+      className="rounded-lg border px-3 py-2 disabled:opacity-50"
+    >
+      Previous
+    </button>
+
+    {Array.from(
+      { length: totalPages },
+      (_, i) => i + 1
+    ).map((page) => (
+      <button
+        key={page}
+        onClick={() =>
+          setCurrentPage(page)
+        }
+        className={`h-10 w-10 rounded-lg text-sm font-semibold ${
+          currentPage === page
+            ? "bg-indigo-600 text-white"
+            : "border hover:bg-muted"
+        }`}
+      >
+        {page}
+      </button>
+    ))}
+
+    <button
+      disabled={
+        currentPage === totalPages
+      }
+      onClick={() =>
+        setCurrentPage(
+          currentPage + 1
+        )
+      }
+      className="rounded-lg border px-3 py-2 disabled:opacity-50"
+    >
+      Next
+    </button>
+  </div>
+</div>
+
       </div>
     </div>
   );

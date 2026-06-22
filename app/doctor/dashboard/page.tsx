@@ -1,44 +1,57 @@
+"use client";
+
 import DoctorStats from "@/components/doctor/doctor-stats";
 import UpcomingAppointments from "@/components/doctor/upcoming-appointments";
 import AppointmentChart from "@/components/doctor/appointment-chart";
+import RecentAppointments from "@/components/doctor/recent-appointments";
+import MiniStats from "@/components/doctor/mini-stats";
+import AvailabilityCard from "@/components/doctor/availability-card";
+import AppointmentStatusChart from "@/components/doctor/appointment-status-chart";
+import TopPatients from "@/components/doctor/top-patients";
 
 export default function DoctorDashboardPage() {
-  return (
-    <div className="space-y-6 p-6">
+
+ return (
+    <div className=" w-full space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+        
         <div>
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-4xl font-bold tracking-tight">
             Doctor Dashboard
           </h1>
-          <p className="text-gray-500">
-            Welcome back, Dr. John Smith
-          </p>
+
         </div>
 
-        <div className="flex gap-3">
-          <button className="rounded-lg bg-blue-600 px-4 py-2 text-white">
+        <div className="flex flex-wrap gap-3">
+          
+
+          <button className="rounded-xl bg-primary px-5 py-3 text-primary-foreground">
             + New Appointment
           </button>
 
-          <button className="rounded-lg border px-4 py-2">
+          <button className="rounded-xl border px-5 py-3">
             Schedule Availability
           </button>
         </div>
       </div>
 
-      {/* Stats */}
       <DoctorStats />
 
-      {/* Main Content */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-1">
-          <UpcomingAppointments />
-        </div>
+      <div className="grid gap-6 xl:grid-cols-3">
+        <UpcomingAppointments />
 
-        <div className="lg:col-span-2">
+        <div className="xl:col-span-2">
           <AppointmentChart />
         </div>
+      </div>
+
+      <MiniStats />
+      <RecentAppointments />
+      <div className="grid gap-6 xl:grid-cols-3">
+        <AvailabilityCard />
+        <AppointmentStatusChart />
+        <TopPatients />
       </div>
     </div>
   );
