@@ -66,7 +66,7 @@ export default function LoginPage() {
             break;
 
           case "HOSPITAL_ADMIN":
-            router.push("/hospital-admin");
+            router.push("/admin/dashboard");
             break;
 
           case "DOCTOR":
@@ -96,8 +96,8 @@ export default function LoginPage() {
 
   useEffect(() => {
     const storedUser =
-  localStorage.getItem("user") ||
-  sessionStorage.getItem("user");
+      localStorage.getItem("user") ||
+      sessionStorage.getItem("user");
 
     if (storedUser) {
       const user = JSON.parse(storedUser);

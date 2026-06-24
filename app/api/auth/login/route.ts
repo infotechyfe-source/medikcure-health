@@ -1,43 +1,61 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
-import { prisma } from "../../../../lib/prisma";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    const { email, password } = body;
+    const email = body.email?.trim().toLowerCase();
+    const password = body.password;
 
-    // Validation
+    // Validate Input
     if (!email || !password) {
       return NextResponse.json(
         {
           success: false,
-          message: "Email and password are required",
+          message: "Email and password are required.",
         },
         { status: 400 }
       );
     }
 
-    // Find user
+    // Find User
     const user = await prisma.user.findUnique({
       where: {
-        email: email.toLowerCase().trim(),
+        email,
+      },
+      include: {
+        hospital: true,
       },
     });
 
-    // User not found
     if (!user) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid email or password",
+          message: "Invalid email or password.",
         },
-        { status: 401 }
+        {
+          status: 401,
+        }
       );
     }
 
-    // Compare password
+    // Account Active Check
+    if (!user.isActive) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Your account has been deactivated. Please contact Super Admin.",
+        },
+        {
+          status: 403,
+        }
+      );
+    }
+
+    // Verify Password
     const isPasswordValid = await bcrypt.compare(
       password,
       user.password
@@ -47,26 +65,46 @@ export async function POST(req: Request) {
       return NextResponse.json(
         {
           success: false,
-          message: "Invalid email or password",
+          message: "Invalid email or password.",
         },
-        { status: 401 }
+        {
+          status: 401,
+        }
       );
     }
 
-    // Success
+    // Login Success
     return NextResponse.json(
       {
         success: true,
-        message: "Login successful",
+        message: "Login successful.",
+
         user: {
           id: user.id,
           fullName: user.fullName,
           email: user.email,
+          phone: user.phone,
           role: user.role,
+          profileImage: user.profileImage,
+          isActive: user.isActive,
+          hospitalId: user.hospitalId,
+
+          hospital: user.hospital
+            ? {
+                id: user.hospital.id,
+                name: user.hospital.name,
+                email: user.hospital.email,
+                phone: user.hospital.phone,
+                logo: user.hospital.logo,
+              }
+            : null,
+
           createdAt: user.createdAt,
         },
       },
-      { status: 200 }
+      {
+        status: 200,
+      }
     );
   } catch (error) {
     console.error("Login Error:", error);
@@ -74,9 +112,11 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         success: false,
-        message: "Something went wrong",
+        message: "Something went wrong.",
       },
-      { status: 500 }
+      {
+        status: 500,
+      }
     );
   }
 }

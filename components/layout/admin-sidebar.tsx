@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Navbar from "./Navbar";
+import { useEffect, useState } from "react";
+
 import {
   LayoutDashboard,
   Users,
@@ -14,9 +17,11 @@ import {
   BriefcaseMedical,
   BarChart3,
   Settings,
+  ChevronRight,
+  Building,
 } from "lucide-react";
 
-const menuItems = [
+const menu = [
   {
     title: "Dashboard",
     href: "/admin/dashboard",
@@ -76,64 +81,148 @@ const menuItems = [
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const [admin, setAdmin] = useState<any>(null);
 
+  useEffect(() => {
+  const stored =
+    localStorage.getItem("user") ||
+    sessionStorage.getItem("user");
+
+  if (!stored) return;
+
+  const user = JSON.parse(stored);
+
+  fetch("/api/admin/profile", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      userId: user.id,
+    }),
+  })
+    .then((res) => res.json())
+    .then((data) => {
+      if (data.success) {
+        setAdmin(data.admin);
+      }
+    });
+}, []);
   return (
-    <aside className="w-72 border-r bg-white">
-      {/* Logo */}
-      <div className="border-b p-6">
-        <h1 className="text-2xl font-bold text-blue-600">
-          MediKureHealth
-        </h1>
-
-        <p className="text-sm text-gray-500">
-          Admin Portal
-        </p>
+    <>
+      {/* Top Navbar */}
+      <div className="fixed top-0 left-0 right-0 h-16 z-50 bg-card border-b border-border">
+        <Navbar />
       </div>
 
-      {/* Admin Info */}
-      <div className="border-b p-4">
-        <div className="rounded-xl bg-slate-100 p-4">
-          <h3 className="font-semibold">
-            City Hospital
-          </h3>
+      {/* Sidebar */}
+      <aside className="fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-72 flex-col border-r border-border bg-card">
 
-          <p className="text-sm text-gray-500">
-            Administrator
-          </p>
+        {/* Hospital Card */}
+
+        <div className="border-b border-border p-5">
+
+          <div className="rounded-2xl border border-indigo-100 bg-linear-to-br from-indigo-50 to-white p-4 shadow-sm">
+
+  <div className="flex items-center gap-3">
+
+    {admin?.hospital?.logo ? (
+      <img
+        src={admin.hospital.logo}
+        alt={admin.hospital.name}
+        className="h-12 w-12 rounded-xl object-cover"
+      />
+    ) : (
+      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white">
+        <Building size={22} />
+      </div>
+    )}
+
+    <div>
+
+      <h3 className="text-sm font-bold text-slate-900">
+        {admin?.hospital?.name || "Loading..."}
+      </h3>
+
+      <p className="text-xs text-slate-500">
+        {admin?.fullName || ""}
+      </p>
+
+    </div>
+
+  </div>
+
+</div>
+
         </div>
-      </div>
 
-      {/* Navigation */}
-      <nav className="p-4">
-        <p className="mb-4 text-xs font-semibold uppercase text-gray-400">
-          Main Menu
-        </p>
+        {/* Menu */}
 
-        <div className="space-y-1">
-          {menuItems.map((item) => {
+        <div className="px-6 pt-5 pb-2">
+
+          <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground opacity-75">
+
+            Main Menu
+
+          </span>
+
+        </div>
+
+        <nav className="flex-1 space-y-1.5 overflow-y-auto px-4 py-2">
+
+          {menu.map((item) => {
+
             const Icon = item.icon;
 
             const active =
-              pathname === item.href;
+              pathname === item.href ||
+              pathname.startsWith(`${item.href}/`);
 
             return (
+
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-4 py-3 transition ${
-                  active
-                    ? "bg-blue-50 text-blue-600"
-                    : "text-gray-700 hover:bg-slate-100"
-                }`}
+                className={`group flex items-center justify-between rounded-xl px-4 py-3 text-[14px] font-semibold tracking-wide transition-all duration-150 ${active
+                    ? "border border-indigo-100/30 bg-indigo-50 text-indigo-600 shadow-sm"
+                    : "text-muted-foreground hover:bg-accent/60 hover:text-foreground"
+                  }`}
               >
-                <Icon size={18} />
 
-                <span>{item.title}</span>
+                <div className="flex items-center gap-3.5">
+
+                  <Icon
+                    size={18}
+                    className={
+                      active
+                        ? "text-indigo-600"
+                        : "text-muted-foreground/70 group-hover:text-foreground"
+                    }
+                  />
+
+                  <span>{item.title}</span>
+
+                </div>
+
+                {item.title === "Settings" && (
+                  <ChevronRight
+                    size={15}
+                    className={
+                      active
+                        ? "translate-x-1 text-indigo-600"
+                        : "text-muted-foreground/40 group-hover:translate-x-1"
+                    }
+                  />
+                )}
+
               </Link>
+
             );
           })}
-        </div>
-      </nav>
-    </aside>
+
+        </nav>
+
+      </aside>
+    </>
   );
 }
